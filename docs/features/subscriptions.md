@@ -117,7 +117,8 @@ ordinary subscription code above.
   at its own rate: the minutes taught minus the minutes planned, rounded to a whole minor
   unit (a tie away from zero). Taught means a `regular` or make-up lesson that the usual
   consumption rule counts (including the two absence switches), or that is still
-  scheduled and unmarked. Lessons the academy cancelled, a teacher's absence, `extra`
+  scheduled with its student unmarked (marking only the teacher present leaves it
+  scheduled, so it still counts). Lessons the academy cancelled, a teacher's absence, `extra`
   and trial lessons do not count, and a make-up replaces its original. Extra lessons
   taught are added to the next charge and missing ones credited. If a credit was bigger
   than its month's charge, the part it could not use carries on as well. A lesson
