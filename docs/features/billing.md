@@ -175,7 +175,18 @@ code. Every route also needs the feature named.
 
 ## Background jobs
 
-Billing has no Celery task of its own. `notifications.scan` (every minute) reads
+- `billing.charge_flexible` (`billing/tasks.py`, `services/flexible.py:charge_flexible`), hourly
+  at minute 25, every academy with `flexible_plans` on (which requires `invoices`): on the
+  academy's 1st (its own timezone), every live, unarchived flexible subscription whose month has
+  ended and that has no live renewal is renewed for the new month, and each student gets **one
+  invoice per currency** ("Monthly charge — YYYY-MM", issued today, due after
+  `invoice_due_days`, default payer, no creator) with a line per renewal charged more than 0; a
+  total of 0 makes no invoice. One transaction per student. A renewal that fails (for example an
+  inactive teacher) is logged and skipped, and any other failure rolls that student back; either
+  way the next hourly run retries. Expired subscriptions and ones the office already renewed are
+  left alone. Deploying it means restarting `celery_beat` and the Celery workers.
+
+Apart from that, `notifications.scan` (every minute) reads
 `services/notices.py:invoices_issued` and `invoices_overdue` to send new-invoice and overdue
 notices. An invoice paid in full by a code at issue is left out. "Overdue" is computed when it is
 read.
