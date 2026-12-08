@@ -391,8 +391,28 @@ def preview_flexible(*, student_id: int, package_id: int, starts_on: date, slots
 - [ ] **Step 4: Run** `pnpm vitest run`, `pnpm check`, `pnpm lint`. Expected: PASS.
 - [ ] **Step 5: Commit** (marketing) `feat(site): show flexible plans per hour`.
 
+### Task 13: Plan-type hardening and test gaps
+
+Added during execution (controller ruling R8): the reviews of Tasks 1 and 4 found that a plan's type can change under dependents, and the earlier tasks left a few test gaps.
+
+**Files (backend repo):**
+- Modify: `backend/etqan/catalogue/services.py` (`update_package` / `_check_plan_type`), `backend/etqan/vouchers/services/redeem.py` (`_activate`, `_renew`), `backend/etqan/scheduling/services/bundles.py` (`_plan_group`)
+- Test: `backend/etqan/catalogue/tests/test_flexible_plans.py`, `backend/etqan/vouchers/tests/test_flexible_codes.py`, `backend/etqan/scheduling/tests/test_flexible_rules.py`, `backend/etqan/scheduling/tests/test_flexible_create.py`
+
+**Interfaces:** Consumes Tasks 1, 3, 4. Produces: a flexible plan cannot be edited back to fixed (400 on `plan_type`); redeeming a code whose batch package is not fixed at redemption time is refused like a retired package (`errors.unavailable()`); a group bundle with a flexible package always errors on `rows.N.package`.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `test_a_flexible_plan_cannot_be_edited_back_to_fixed`: PATCH `{"plan_type": "fixed", ...fixed fields}` on a flexible plan is 400 on `plan_type` and the stored row is unchanged; editing a fixed plan into flexible with the switch on stays 200.
+  - `test_a_code_made_before_its_plan_became_flexible_cannot_be_redeemed`: an activation batch built on a fixed plan, then the plan edited into flexible (switch on): redeeming is refused like a retired package and no subscription is created; the same for a renewal batch.
+  - `test_a_group_bundle_with_a_flexible_package_errors_on_package`: a flexible plan with an explicit `price_minor` and students whose countries resolve to different currencies gives the error on `rows.0.package`, not `rows.0.price_minor`.
+  - Missing tests the reviews listed (no code change expected; if one fails it found a bug, fix it): a PATCH that re-sends `plan_type: "flexible"` on an already-flexible plan with the switch off is 200; fixed to flexible on a plan with 3 months or 5 freeze days is 400 with the switch on; a flexible pause starting after `term_ends_on` is refused, and one starting on the last day and reaching into next month is accepted; a start-date edit on a flexible term refuses a pause before the new start and accepts one after it with the numbers unchanged; `adjust_minor` of -2000 gives a charge of 3000 and +2000 gives 7000 on a 5000 base.
+- [ ] **Step 2: Run** the four test files. Expected: FAIL for the three behaviour tests.
+- [ ] **Step 3: Implement.** Catalogue: when the stored plan is flexible and the new type is fixed, `ValidationError("A flexible plan cannot be changed back to fixed. Deactivate it and create a fixed plan.", field="plan_type")`. Vouchers: at the start of `_activate` and `_renew`, refuse a batch whose `package.plan_type` is not fixed with `errors.unavailable()`. Bundles: at the top of `_plan_group`, refuse a flexible package with `ValidationError("Choose a fixed package.")` keyed to `rows.<index>.package` the way `_rekeyed` already does.
+- [ ] **Step 4: Run** `pytest etqan/catalogue etqan/vouchers etqan/scheduling -q` (serial), `lint-imports`, `ruff check etqan`, `ruff format --check .`. Expected: PASS.
+- [ ] **Step 5: Commit** backend `fix: flexible plan type cannot change under its codes, bundles and renewals`.
+
 ---
 
 ## Finishing
 
-After Task 12, open one PR per repo (`backend`, `dashboard`, `marketing`), merge each into its `main`, then in the meta repo run `just bump` and open the meta PR (it carries the docs, `docs-site/src/data/features.json` and the pointers). CI fails a pointer that is not on `main`.
+After Task 13, open one PR per repo (`backend`, `dashboard`, `marketing`), merge each into its `main`, then in the meta repo run `just bump` and open the meta PR (it carries the docs, `docs-site/src/data/features.json` and the pointers). CI fails a pointer that is not on `main`.
