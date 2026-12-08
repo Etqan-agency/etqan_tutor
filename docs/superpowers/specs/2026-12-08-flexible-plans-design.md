@@ -58,7 +58,7 @@ change was asked for. The rest came out of the design and its review. The owner 
 | C-3 | The plan's price is **per hour** (country prices too). | Owner: academies charge by the hour. |
 | C-4 | **Fixed plans stay exactly as they are.** | Limits the blast radius. |
 | C-5 | **What counts as taught** is the package rule (`rules.consuming`: the two absence switches `absent_consumes_session`, `excused_consumes_session`; a teacher's absence and a cancelled lesson do not count), **plus lessons still scheduled and unmarked**. A make-up replaces the missed lesson. Trial and "extra" lessons are free. To have a lesson charged, add a **regular** one. | One rule the academy already configures. Unmarked lessons count, or the last day's lessons would be credited every month and added back the next. |
-| C-6 | Lessons count in minutes (`Session.minutes`), and a month's base amount is `round_half_up(rate × minutes, 60)`. | Payroll pays scheduled minutes. |
+| C-6 | Lessons count in minutes (`Session.minutes`), and a month's base amount is `round_half_away(rate × minutes, 60)`. | Payroll pays scheduled minutes. |
 | C-7 | The month's count comes from the student's **real weekly slots**, not from the plan's number. The plan's number is the default the form suggests. | "Flexible": a student who takes a third slot is charged for it. |
 | C-8 | Built as **monthly renewals by the system** (approach 1, §5): each month is its own subscription, from the 1st to the last day (the first one from the start date). | Reuses renewal, generation, invoicing and the chain the office already knows. |
 | C-9 | A new switch `flexible_plans` (requires `invoices` and `manual_sessions`). It gates creating flexible plans and subscriptions **and** the monthly job; turning it off stops the renewals. | Every part of the product is a per-academy switch set by Etqan. Adding lessons by hand is how more hours happen. |
@@ -155,8 +155,8 @@ term from the 1st to the last day. One function in `scheduling/dates.py` owns it
    start)`, leaving out dates inside the subscription's pauses. It is read from the **slots**, not from generated
    sessions: on the 1st the horizon (14 to 60 days) has not generated the whole month. A stopped schedule
    (`schedule_status`) plans 0.
-2. `Base = round_half_up(rate × P, 60)`.
-3. `Adj` = for a renewal, `D_prev − U_prev`. `D_prev = round_half_up(rate_prev × (T − P_prev), 60)` is the previous
+2. `Base = round_half_away(rate × P, 60)`.
+3. `Adj` = for a renewal, `D_prev − U_prev`. `D_prev = round_half_away(rate_prev × (T − P_prev), 60)` is the previous
    term's difference in money at its own rate, where `T` is the minutes taught-or-pending in that term (C-5: its
    sessions of kinds regular and compensation that `rules.consuming` accepts **or** that are still scheduled and
    unmarked). `U_prev = max(0, −(Base_prev + Adj_prev))` is the credit it could not use (C-13). For a first
