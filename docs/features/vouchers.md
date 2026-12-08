@@ -69,7 +69,8 @@ Code text (`services/codes.py`):
        `rc_enrolment.create`).
   4. The code is marked `used` with its ids.
 - If a scheduling refusal means the code's own course, package or teacher is retired, the answer
-  is "unavailable".
+  is "unavailable". So is an activation or renewal code whose package is no longer a fixed plan
+  when it is redeemed (spec 2026-12-08 C-17); nothing is created.
 - **Family scope:** the student themself, or a parent of the student (`in_family`). A paying
   sibling may not redeem for the student.
 - **Remove a discount** (`remove_discount`): the office removes a discount applied by mistake. It
