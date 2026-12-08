@@ -32,9 +32,12 @@ The dashboard shows them under `/catalogue`, but this page does not cover them.
 - **Plan type.** `Package.plan_type` is `fixed` (every plan sold before flexible plans, and
   the default) or `flexible`. A flexible plan is sold by the hour: its `price_minor` +
   `currency` (and its country prices) are the price **per hour**, it lasts exactly one month
-  and it has no freeze days. `_check_plan_type` runs in `create_package` and `update_package`
-  once the fields are set and refuses a flexible plan while the `flexible_plans` switch is
-  off (400 on `plan_type`), a duration other than one month (400 on `duration_unit` or
+  and it has no freeze days. `_check_plan_type` runs in `create_package`, `update_package`
+  (once the fields are set) and `duplicate_package`. While the `flexible_plans` switch is off
+  it refuses a plan that is created or duplicated as flexible, or edited from fixed to
+  flexible (400 on `plan_type`); a plan that already is flexible is not asked about the switch
+  again, so it can still be deactivated, renamed or repriced. Every flexible plan, switch or
+  not, is refused a duration other than one month (400 on `duration_unit` or
   `duration_value`) and any freeze days (400 on `freeze_days_allowed`). A flexible plan has no
   session total: the API returns `sessions_total: null` and the CSV leaves it blank, while
   `sessions_total` stays the only implementation for fixed plans. The packages API, the CSV
@@ -96,9 +99,9 @@ PUT is not offered on the viewsets (`http_method_names` excludes it).
 
 - Feature switch `country_pricing` (off by default) turns per-country prices on.
 - Feature switch `flexible_plans` (off by default; it needs `invoices` and `manual_sessions`)
-  turns flexible plans on. With it off a flexible plan cannot be saved: a plan cannot be
-  created as, or edited into, `flexible`, and an existing flexible plan cannot be edited until
-  the switch is back on. Etqan sets it per academy.
+  turns flexible plans on. With it off a plan cannot be created as, duplicated as, or edited
+  into `flexible`; a plan that already is flexible stays editable (deactivate, rename,
+  reprice). Etqan sets it per academy.
 - Permission codes `course.*` and `package.*` (`view_any`, `view`, `create`, `update`,
   `delete`, `replicate`) come from the access registry.
 
