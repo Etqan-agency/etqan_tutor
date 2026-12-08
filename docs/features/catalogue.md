@@ -38,7 +38,9 @@ The dashboard shows them under `/catalogue`, but this page does not cover them.
   flexible (400 on `plan_type`); a plan that already is flexible is not asked about the switch
   again, so it can still be deactivated, renamed or repriced. Every flexible plan, switch or
   not, is refused a duration other than one month (400 on `duration_unit` or
-  `duration_value`) and any freeze days (400 on `freeze_days_allowed`). A flexible plan has no
+  `duration_value`) and any freeze days (400 on `freeze_days_allowed`). A flexible plan is never
+  edited back to fixed (400 on `plan_type`: deactivate it and create a fixed plan), because codes,
+  bundles and renewals rely on its type. A flexible plan has no
   session total: the API returns `sessions_total: null` and the CSV leaves it blank, while
   `sessions_total` stays the only implementation for fixed plans. The packages API, the CSV
   export and `public_packages()` carry `plan_type`. A duplicate keeps the type and the country

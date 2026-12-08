@@ -121,7 +121,8 @@ ordinary subscription code above.
   and trial lessons do not count, and a make-up replaces its original. Extra lessons
   taught are added to the next charge and missing ones credited. If a credit was bigger
   than its month's charge, the part it could not use carries on as well. A lesson
-  postponed into the next month moves to it and is settled there. A lesson changed after
+  postponed into the next month moves to it and is settled there: the old month credits
+  it as not taught, which is why the next month charges it. A lesson changed after
   the settlement is not settled again: the office corrects it by hand.
 - **Pauses** do not move the month's end and have no freeze-day limit. A pause known when
   a month is created lowers its count; a pause added later is credited the month after.

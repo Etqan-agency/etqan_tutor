@@ -183,7 +183,11 @@ code. Every route also needs the feature named.
   `invoice_due_days`, default payer, no creator) with a line per renewal charged more than 0; a
   total of 0 makes no invoice. One transaction per student. A renewal that fails (for example an
   inactive teacher) is logged and skipped, and any other failure rolls that student back; either
-  way the next hourly run retries. Expired subscriptions and ones the office already renewed are
+  way the next hourly run retries. A retry after a skipped renewal issues that renewal its own
+  invoice, so the student may then have two invoices for the same currency and month (the one
+  exception to one invoice per student and currency). A student with nothing to charge needs no
+  payer, so a payer problem never rolls free renewals back. A run still queued after 3000
+  seconds is dropped (`expires`). Expired subscriptions and ones the office already renewed are
   left alone. The job follows the academy's automatic-invoice setting
   (`auto_invoice_on_subscription`): with it off, the subscriptions still renew but no invoice is
   issued. Deploying it means restarting `celery_beat` and the Celery workers.
