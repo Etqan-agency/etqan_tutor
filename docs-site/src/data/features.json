@@ -897,5 +897,18 @@
       "installable_app"
     ],
     "doc": "features/web-push"
+  },
+  {
+    "code": "flexible_plans",
+    "label_en": "Flexible plans",
+    "label_ar": "الباقات المرنة",
+    "group": "money",
+    "default": false,
+    "built": true,
+    "requires": [
+      "invoices",
+      "manual_sessions"
+    ],
+    "doc": "features/subscriptions"
   }
 ]
