@@ -184,7 +184,9 @@ code. Every route also needs the feature named.
   total of 0 makes no invoice. One transaction per student. A renewal that fails (for example an
   inactive teacher) is logged and skipped, and any other failure rolls that student back; either
   way the next hourly run retries. Expired subscriptions and ones the office already renewed are
-  left alone. Deploying it means restarting `celery_beat` and the Celery workers.
+  left alone. The job follows the academy's automatic-invoice setting
+  (`auto_invoice_on_subscription`): with it off, the subscriptions still renew but no invoice is
+  issued. Deploying it means restarting `celery_beat` and the Celery workers.
 
 Apart from that, `notifications.scan` (every minute) reads
 `services/notices.py:invoices_issued` and `invoices_overdue` to send new-invoice and overdue
