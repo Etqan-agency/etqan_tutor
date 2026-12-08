@@ -32,6 +32,7 @@ is in [online-payments.md](online-payments.md), the wallet in [wallet.md](wallet
 | Model | What it is |
 | --- | --- |
 | `Invoice` | Number `INV-000123`, payer (a user), student (`StudentProfile`), optional plain `subscription_id`, `amount_minor` > 0, currency, `issued_on` ≤ `due_on`, status `unpaid`/`partial`/`paid`/`void`. |
+| `InvoiceLine` | One subscription's charge on an invoice: `invoice` (cascade), plain `subscription_id`, `description`, `minutes`, `amount_minor` > 0. Only flexible-plan invoices have lines; the invoice's amount is their sum. With exactly one line `Invoice.subscription_id` is set too; a *combined* invoice (several lines, one student and currency) leaves it null. |
 | `InvoiceCounter` | One row (pk 1) per academy. It is locked `FOR UPDATE` while a number is taken, so numbers are gap-free per transaction. |
 | `Payment` | `invoice` is nullable: a payment with no invoice is a *standalone record*. Fields: `currency`, `amount_minor`, `fee_minor`, `method`, `paid_on`, `transaction_number`, `status` (`completed`/`refunded`/`credited`), `customer_type` (`student`/`unregistered`) with customer name, email and phone, and `wallet_topup`. |
 | `SubscriptionTerms` | SUB-006 metadata per subscription id: `payment_type` (prepaid/postpaid) and `system` (normal/monthly). It is stored and shown only. Nothing reads it. |
@@ -65,6 +66,15 @@ enter by hand: `stripe`, `paypal` (only a provider event records them), `wallet`
   academy's `default_currency`. A refused invoice never takes a number.
 - **Edit and void.** `update_invoice` refuses any change on a void invoice. The amount can only
   change while nothing is paid. `void_invoice` is permanent.
+  - An invoice with lines has no editable amount: it is the sum of its lines. An amount change
+    is a 409 `billing.invoice_has_lines` (`rules.refuse_if_lines`); the description, due date and
+    notes still change. To correct one, the office voids it (the lines stay) and issues a manual
+    invoice.
+- **Invoice lines** (`services/invoices.py:issue_lines`) write one invoice whose amount is the
+  sum of its `InvoiceLineInput`s; every line is checked (above 0) before the invoice takes a
+  number. `services/flexible.py:line_for` writes a flexible subscription's line: "course —
+  package · YYYY-MM: hours × hourly rate", plus "+/- amount difference from last month" when the
+  term carries an adjustment, in the academy's language.
 - **Subscriptions produce charges.** Scheduling's create, renew and bundle views call
   `services/subscriptions.py:invoice_subscription` in the same transaction as the subscription.
   - If the invoice fails, the subscription rolls back too.
@@ -73,12 +83,22 @@ enter by hand: `stripe`, `paypal` (only a provider event records them), `wallet`
   - The invoice uses the subscription's `price_minor` and currency and is due after
     `AcademySettings.invoice_due_days`. Its description is "course — package" in the academy's
     language.
+  - A flexible subscription's invoice has one line (`line_for`), and the invoice's description is
+    the line's.
   - The price itself comes from scheduling and catalogue (`catalogue.services.package_price`,
     which applies per-country prices when `country_pricing` is on).
   - A subscription with a non-void invoice cannot be deleted
-    (`refuse_if_invoiced`, 409 `billing.subscription_invoiced`).
+    (`refuse_if_invoiced`, 409 `billing.subscription_invoiced`). A combined invoice with a line
+    for it counts too (`rules.on_subscription`).
   - `payment_statuses(ids)` gives scheduling each subscription's paid/partial/unpaid/overdue state
-    in one query.
+    in two queries however many ids: its own invoices (`subscription_id`), plus the combined
+    invoices with a line for it, counts summed. A subscription on a combined invoice has that
+    invoice's state.
+  - The invoice list's `?subscription=` filter finds the subscription's own invoices and the
+    combined ones with a line for it, once each. The invoice detail carries `lines`
+    (`subscription_id`, `description`, `minutes`, `amount_minor`; empty for other invoices).
+  - A scoped voucher code refuses a combined invoice (no subscription is a package mismatch);
+    an unscoped code works.
 - **Manual payment.** `services/payments.py:add_payment` takes a payment in the invoice's
   currency. It refuses reserved methods, a payment dated in the future, and any amount above the
   remaining balance (`rules.refuse_if_over_balance`).
@@ -176,7 +196,7 @@ read.
 - `backend/etqan/billing/models.py`, `scopes.py`, `clock.py`
 - `backend/etqan/billing/services/`: `invoices.py`, `payments.py`, `rules.py`,
   `subscriptions.py`, `records.py`, `online.py`, `link_purpose.py`, `local.py`, `payers.py`,
-  `terms.py`, `summary.py`, `notices.py`, `numbering.py`
+  `terms.py`, `summary.py`, `notices.py`, `numbering.py`, `flexible.py`
 - `backend/etqan/billing/api/` (`views.py`, `payloads.py`, `serializers.py`, `urls.py`)
 - `backend/etqan/platform/currency.py` (minor digits), `backend/etqan/platform/validators.py` (`clean_currency`)
 - Callers: `backend/etqan/scheduling/api/views.py`, `scheduling/api/bundle_views.py`
