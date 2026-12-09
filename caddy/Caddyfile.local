@@ -37,6 +37,13 @@ http://etqan.localhost {
 	reverse_proxy website:4322
 }
 
+# The tutorials course. Production serves it at the root of tutorials.{$BASE_DOMAIN}
+# (infra caddy/Caddyfile); the website's dev server keeps it under /tutorials/
+# (its links carry that prefix in dev), so locally this host just points there.
+http://tutorials.etqan.localhost {
+	redir http://etqan.localhost/tutorials{uri}
+}
+
 http://flower.etqan.localhost {
 	reverse_proxy flower:5555
 }
