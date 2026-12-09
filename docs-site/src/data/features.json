@@ -899,6 +899,19 @@
     "doc": "features/web-push"
   },
   {
+    "code": "flexible_plans",
+    "label_en": "Flexible plans",
+    "label_ar": "الباقات المرنة",
+    "group": "money",
+    "default": false,
+    "built": true,
+    "requires": [
+      "invoices",
+      "manual_sessions"
+    ],
+    "doc": "features/subscriptions"
+  },
+  {
     "code": "mobile_app",
     "label_en": "Mobile app (sign-in and push)",
     "label_ar": "تطبيق الجوال (تسجيل الدخول والإشعارات)",

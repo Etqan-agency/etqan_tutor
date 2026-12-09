@@ -14,7 +14,7 @@ They see a course and package only through their subscriptions.
 | Model (`backend/etqan/catalogue/models.py`) | Purpose |
 |---|---|
 | `Course` | Bilingual name and description (`name_ar`/`name_en`), `language` (`ar`, `en`, `both`), `teachers` (M2M to `identity.TeacherProfile`, referenced by string), `is_active`. |
-| `Package` | `sessions_per_week` (1–14), `session_minutes` (15–240), `duration_value` (1–365) + `duration_unit` (`day`/`month`), `freeze_days_allowed` (0–365), `price_minor` + `currency` (ISO 4217), `is_active`. |
+| `Package` | `plan_type` (`fixed`, the default, or `flexible`), `sessions_per_week` (1–14), `session_minutes` (15–240), `duration_value` (1–365) + `duration_unit` (`day`/`month`), `freeze_days_allowed` (0–365), `price_minor` + `currency` (ISO 4217), `is_active`. A flexible plan's price is per hour. |
 | `PackageCountryPrice` | B3d: what a student from one country (ISO 3166 alpha-2) pays for a package, in any currency. One row per (package, country). |
 
 Relations to other apps: `scheduling.Subscription`, `Session` and `TrialRequest` point at
@@ -29,6 +29,22 @@ The dashboard shows them under `/catalogue`, but this page does not cover them.
   days round up to whole weeks (`weeks`, `compute_sessions_total`). The total is never
   stored on the package. It is copied onto each subscription when the subscription is
   created (see [subscriptions.md](subscriptions.md)).
+- **Plan type.** `Package.plan_type` is `fixed` (every plan sold before flexible plans, and
+  the default) or `flexible`. A flexible plan is sold by the hour: its `price_minor` +
+  `currency` (and its country prices) are the price **per hour**, it lasts exactly one month
+  and it has no freeze days. `_check_plan_type` runs in `create_package`, `update_package`
+  (once the fields are set) and `duplicate_package`. While the `flexible_plans` switch is off
+  it refuses a plan that is created or duplicated as flexible, or edited from fixed to
+  flexible (400 on `plan_type`); a plan that already is flexible is not asked about the switch
+  again, so it can still be deactivated, renamed or repriced. Every flexible plan, switch or
+  not, is refused a duration other than one month (400 on `duration_unit` or
+  `duration_value`) and any freeze days (400 on `freeze_days_allowed`). A flexible plan is never
+  edited back to fixed (400 on `plan_type`: deactivate it and create a fixed plan), because codes,
+  bundles and renewals rely on its type. A flexible plan has no
+  session total: the API returns `sessions_total: null` and the CSV leaves it blank, while
+  `sessions_total` stays the only implementation for fixed plans. The packages API, the CSV
+  export and `public_packages()` carry `plan_type`. A duplicate keeps the type and the country
+  prices.
 - **Package edits never reach existing subscriptions.** A subscription copies the
   duration, total, minutes, freeze days and price when it is created.
 - **Delete vs deactivate.** `delete_course` / `delete_package` turn the `ProtectedError`
@@ -84,6 +100,10 @@ PUT is not offered on the viewsets (`http_method_names` excludes it).
 ## Configuration
 
 - Feature switch `country_pricing` (off by default) turns per-country prices on.
+- Feature switch `flexible_plans` (off by default; it needs `invoices` and `manual_sessions`)
+  turns flexible plans on. With it off a plan cannot be created as, duplicated as, or edited
+  into `flexible`; a plan that already is flexible stays editable (deactivate, rename,
+  reprice). Etqan sets it per academy.
 - Permission codes `course.*` and `package.*` (`view_any`, `view`, `create`, `update`,
   `delete`, `replicate`) come from the access registry.
 
@@ -101,4 +121,5 @@ PUT is not offered on the viewsets (`http_method_names` excludes it).
 - [Plan 3 plan](../superpowers/plans/2026-09-24-plan-3-people-catalogue.md): implementation plan, D15 (catalogue never imports identity models).
 - [B3d countries and currencies spec](../superpowers/specs/2026-10-05-b3d-countries-currencies-design.md): `PackageCountryPrice`, the price resolver, and currency checks on subscription forms.
 - [Plan 36 country prices](../superpowers/plans/2026-10-05-plan-36-country-prices.md): implementation of B3d's catalogue part.
+- [Flexible plans spec](../superpowers/specs/2026-12-08-flexible-plans-design.md) (§6.1) and [plan](../superpowers/plans/2026-12-08-flexible-plans.md): `Package.plan_type` and the `flexible_plans` switch.
 - [Roles and permissions spec](../superpowers/specs/2026-09-28-roles-permissions-design.md): staff see all rows (R-5), and the permission-code model the views use.

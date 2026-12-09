@@ -89,6 +89,59 @@ Services live in `backend/etqan/scheduling/services/subscriptions.py` unless not
 Locking: subscriptions are locked first (id order), then sessions. Every service follows
 this "Plan 4 lock order".
 
+## Flexible subscriptions
+
+A subscription to a **flexible** plan (`plan_type = "flexible"`, behind the
+`flexible_plans` switch) is charged by the hour for the lessons its weekly slots give,
+one calendar month at a time, until the office stops it
+([spec](../superpowers/specs/2026-12-08-flexible-plans-design.md) §6.2). The money
+arithmetic is in `backend/etqan/scheduling/services/flexible.py`; everything else is the
+ordinary subscription code above.
+
+- **The term is the calendar month.** The first term runs from `starts_on` to the last
+  day of that month, every later one from the 1st to the last day. Each month is its own
+  subscription in the renewal chain.
+- **The rate.** `hourly_rate_minor` is the subscription's special rate
+  (`special_rate_minor`) when the office set one, else the plan's per-hour price for the
+  student's country. A special rate set or removed later applies from the next month. A
+  plan price change reaches a student at the next month, never the month already
+  charged.
+- **The charge.** When a month is created, its planned minutes (`planned_minutes`) are
+  counted from the active slots: every date of each slot's weekday inside the month,
+  leaving out paused dates (a stopped schedule plans nothing). `sessions_total` is that
+  number of lessons. `price_minor`, the amount charged, is the planned hours at the rate
+  plus the adjustment carried from the month before (`adjust_minor`), never below 0. A
+  month is frozen once created: later slot, pause, teacher or start edits never change
+  its numbers or its price, which cannot be typed in.
+- **Settlement.** When the next month is created, the month before is settled in money
+  at its own rate: the minutes taught minus the minutes planned, rounded to a whole minor
+  unit (a tie away from zero). Taught means a `regular` or make-up lesson that the usual
+  consumption rule counts (including the two absence switches), or that is still
+  scheduled with its student unmarked (marking only the teacher present leaves it
+  scheduled, so it still counts). Lessons the academy cancelled, a teacher's absence, `extra`
+  and trial lessons do not count, and a make-up replaces its original. Extra lessons
+  taught are added to the next charge and missing ones credited. If a credit was bigger
+  than its month's charge, the part it could not use carries on as well. A lesson
+  postponed into the next month moves to it and is settled there: the old month credits
+  it as not taught, which is why the next month charges it. A lesson changed after
+  the settlement is not settled again: the office corrects it by hand.
+- **Pauses** do not move the month's end and have no freeze-day limit. A pause known when
+  a month is created lowers its count; a pause added later is credited the month after.
+  A pause can only start inside the month; the part that reaches the next month is
+  copied to the renewal.
+- **Renewal.** The monthly job renews every live, unarchived flexible subscription whose
+  month has ended and that has no live renewal (`flexible_due`, `renew_flexible`), as of
+  the 1st. The renewal copies the slots, supervisor, substitutions and pauses as any
+  renewal does; it is never given a price. The office can still renew by hand (for
+  example from a later date, which gives a part month); the job then finds it renewed
+  and skips it. A renewal never changes the plan type (400 on `package`), and a renewal
+  code (always for a fixed package) cannot renew a flexible subscription. If the
+  student's price changes currency, the special rate is dropped and the old month's
+  difference is not carried: it shows as unsettled.
+- **Stopping.** Cancelling a flexible subscription settles nothing by itself.
+  `unsettled(subscription)` gives its last month's difference in minutes and money, and
+  the office issues an invoice or a wallet credit for it by hand.
+
 ## API
 
 Mounted at the root of `/api/v1/` (`backend/etqan/scheduling/api/urls.py`). Reads use
@@ -156,6 +209,8 @@ Academy settings (`backend/etqan/academy/models.py`): `timezone`,
   renew, cancel and delete
 - `backend/etqan/scheduling/services/rules.py`: shared rules (term, consumption,
   derive, expire, untouched sessions)
+- `backend/etqan/scheduling/services/flexible.py`: flexible plans (planned minutes,
+  charge, settlement, the terms due for renewal)
 - `backend/etqan/scheduling/services/generation.py`, `lifecycle.py`, `board.py`,
   `archive.py`, `conversion.py`
 - `backend/etqan/scheduling/dates.py`: local date and UTC conversions, term end

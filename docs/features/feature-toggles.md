@@ -12,7 +12,7 @@ default.
 ## Concepts
 
 - **Registry in code**: `backend/etqan/platform/features.py:REGISTRY` lists every `Feature(code,
-  label_en, label_ar, group, default, built, requires)`. It has 88 entries in six groups
+  label_en, label_ar, group, default, built, requires)`. It has 89 entries in six groups
   (`people`, `teaching`, `money`, `communication`, `content`, `platform`).
 - **Values on the academy**: `Academy.features` (public schema) is a JSON map from code to bool.
   A missing key, or a non-bool value, means the registry default.
