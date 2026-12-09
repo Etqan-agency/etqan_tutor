@@ -26,6 +26,8 @@ here (every pointer to its `main`, one meta PR; CI fails a pointer not on `main`
 
   The bare base domain serves the official Etqan Tutor site (`website/`); only `/admin/*`,
   `/static/*`, `/health/*` and `/api/*` (Etqan's webhooks) go to Django there.
+  `tutorials.<TENANT_BASE_DOMAIN>` serves the website build's `/tutorials/` pages (the
+  public video course); `tutorials` is a reserved subdomain.
 - Migrate with `migrate_schemas`, never assume a single schema.
 - Background jobs must loop over academies explicitly (`tenant_context`).
 - Build any user-facing URL with `etqan.platform.frontend.frontend_url()`.
