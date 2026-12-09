@@ -897,5 +897,37 @@
       "installable_app"
     ],
     "doc": "features/web-push"
+  },
+  {
+    "code": "mobile_app",
+    "label_en": "Mobile app (sign-in and push)",
+    "label_ar": "تطبيق الجوال (تسجيل الدخول والإشعارات)",
+    "group": "platform",
+    "default": false,
+    "built": true,
+    "requires": [],
+    "doc": "features/mobile-app"
+  },
+  {
+    "code": "join_tracking",
+    "label_en": "Join tracking (who joined the lesson)",
+    "label_ar": "تتبع دخول الحصص (من دخل الحصة)",
+    "group": "teaching",
+    "default": false,
+    "built": true,
+    "requires": [],
+    "doc": "features/join-tracking"
+  },
+  {
+    "code": "join_alarms",
+    "label_en": "Join alarms (ring, WhatsApp, office alert)",
+    "label_ar": "منبه الدخول (رنين وواتساب وتنبيه الإدارة)",
+    "group": "communication",
+    "default": false,
+    "built": true,
+    "requires": [
+      "join_tracking"
+    ],
+    "doc": "features/join-tracking"
   }
 ]
