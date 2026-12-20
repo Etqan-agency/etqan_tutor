@@ -41,6 +41,9 @@ Other rules:
 - while `reports_required_for_pay` is on, it is not `HELD` (`rules.HELD`): a session that owes a
   report (`REPORT_OWED`: completed, student present, teacher present or not marked) and has none.
   There is no grace window: writing the report brings the session back into the next build.
+  With per-class group pay the hold is per class (`rules.drop_held_classes`): a class is held
+  whole when it owes a report and none of its owed rows has one; otherwise every row stays, so
+  the class keeps its weight and report deductions. A held session is never locked by issue.
 
 With `at_disposal_pays` on, `at_disposal` sessions pay too. The month is decided by the session's
 `occurs_on`.

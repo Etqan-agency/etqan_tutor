@@ -42,9 +42,11 @@ academy chooses (off by default). Pairs with a later piece, the teacher's own sa
 - **With `report_deductions` also on:** a held class is not paid, so it gets no deduction.
   Once its report exists it is no longer missing, so it pays in full. The two switches don't
   stack.
-- **Group classes (per-class pay):** the rule applies per session row before `regroup`, so
-  a member row with a report can carry the class when the carrier's report is missing.
-  *(My call: the builder confirms that `regroup` picks the carrier from paying rows only.)*
+- **Group classes (per-class pay):** a class is held whole when it owes a report and none
+  of its owed rows has one; otherwise all its rows stay and it pays once, as without the
+  switch (with `report_deductions`, its missing reports are deducted as usual). *(Changed
+  after review: dropping held rows one by one let a class pay at an absent member's lower
+  weight, or vanish after issue unannounced.)*
 
 ## Approaches
 
