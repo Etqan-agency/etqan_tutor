@@ -37,7 +37,10 @@ Other rules:
 - `status=completed`;
 - teacher attendance is `present` or `not_set`;
 - `scheduling.services.payroll_sessions` returns it, which requires `pays_teacher` on and not yet
-  `payroll_locked`.
+  `payroll_locked`;
+- while `reports_required_for_pay` is on, it is not `HELD` (`rules.HELD`): a session that owes a
+  report (`REPORT_OWED`: completed, student present, teacher present or not marked) and has none.
+  There is no grace window: writing the report brings the session back into the next build.
 
 With `at_disposal_pays` on, `at_disposal` sessions pay too. The month is decided by the session's
 `occurs_on`.
@@ -72,8 +75,11 @@ report share.
   - Finds teachers with paying sessions, pending adjustments, or (active teachers) a counting fixed salary.
   - Creates or rebuilds their drafts and deletes drafts with nothing left.
   - Never touches issued or paid payslips.
-  - Reports four lists: `missing_rate`, `other_currency` (adjustments), `unpaid_sessions` (sessions
-    completed after the month was issued, payable only by a later adjustment) and `stale_fixed_salary`.
+  - Reports five lists: `missing_rate`, `other_currency` (adjustments), `unpaid_sessions` (sessions
+    completed after the month was issued, payable only by a later adjustment), `stale_fixed_salary`
+    and, while `reports_required_for_pay` is on, `held_for_report` (teachers with the month's unlocked
+    sessions held for a missing report, with the sessions). A report written after issue moves its
+    session to `unpaid_sessions`.
 - `issue(payslip, by)`:
   - Allowed only for a draft whose month is over.
   - Locks the payslip, the teacher's pending adjustments and the month's unlocked sessions
@@ -189,6 +195,7 @@ fixed-amount adjustments, payslips) has no switch.
 | `bulk_teacher_rates` | Bulk rate assignment |
 | `payroll_rules` | `PayrollSettings` is applied (otherwise the defaults) |
 | `report_deductions` | Applies `report_deduction_bp`. Requires `session_reports` and `payroll_rules`. |
+| `reports_required_for_pay` | A session that owes a report pays only once it has one. Requires `session_reports`. A held session is not paid, so it is never also deducted. |
 | `incentives_deductions` | Percentage bonuses only |
 | `fixed_teacher_salary` | Fixed salaries |
 | `teacher_balance` | Pay to balance, balances, withdrawals |
