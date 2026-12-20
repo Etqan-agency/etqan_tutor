@@ -317,6 +317,18 @@
     "doc": "features/payroll"
   },
   {
+    "code": "reports_required_for_pay",
+    "label_en": "Reports required for pay",
+    "label_ar": "التقارير شرط للأجر",
+    "group": "money",
+    "default": false,
+    "built": true,
+    "requires": [
+      "session_reports"
+    ],
+    "doc": "features/payroll"
+  },
+  {
     "code": "fixed_teacher_salary",
     "label_en": "Fixed teacher salary",
     "label_ar": "الراتب الثابت للمعلم",
