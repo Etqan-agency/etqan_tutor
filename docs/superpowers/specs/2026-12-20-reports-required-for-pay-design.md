@@ -59,9 +59,10 @@ academy chooses (off by default). Pairs with a later piece, the teacher's own sa
 
 ## How (decided)
 
-- Payroll keeps reading sessions only through scheduling. Scheduling exposes the
-  "has a report" condition (a `Q` / annotation in `scheduling.services`). Payroll does not
-  reach into `SessionReport` directly. `lint-imports` must stay green.
+- Payroll keeps reading sessions only through `scheduling.services.payroll_sessions` and
+  filters them by field lookups, as it already does for reports
+  (`build.py:_counters` filters `report__isnull=False`). The held condition is one more
+  `Q` in `payroll/services/rules.py`. `lint-imports` must stay green.
 - The condition joins `rules.pay_rule` via the effective settings
   (`services/settings.py:effective_settings` gains a `reports_required` flag read from the
   switch). That way discovery, build, issue and projection all read it from one place.
