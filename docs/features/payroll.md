@@ -181,6 +181,7 @@ Feature folder: `dashboard/src/features/payroll/`. Strings are in `locales/<lng>
 | `/payroll/withdrawals` | `teacher_withdrawal.view_any`; `teacher_balance` | `WithdrawalsPage`, `WithdrawalActions` |
 | `/payroll/projections` | `payslip.view_any`; `salary_projections` | `ProjectionsPage` (opened from a button on the payslip list) |
 | `/teaching/payslips`, `/teaching/payslips/$payslipId` | teacher | `TeacherPayslips`, `PayslipPage admin={false}`, `ConfirmReceipt` |
+| `/` (home) | teacher; `teacher_salary_card` | `MyMonthCard` (above "Today's sessions") |
 | `/teaching/balance` | teacher; `teacher_balance` | `MyBalance`, `WithdrawalDialog`, `CancelWithdrawal` |
 | `/payslips/$payslipId/print` (`_print` layout) | readers | `PayslipPrint` |
 
