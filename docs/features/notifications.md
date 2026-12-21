@@ -20,7 +20,7 @@ students, parents and teachers can mute categories. Delivery channels are covere
 | `WhatsAppChoice` | One user's WhatsApp opt-in (see [email-whatsapp.md](email-whatsapp.md)). |
 | `Broadcast` | An office message; its recipients are `Notification` rows of type `broadcast`. |
 
-**Catalogue** — `etqan/notifications/kinds.py:KINDS` is the single source of truth: 23 automatic types, each with a
+**Catalogue** — `etqan/notifications/kinds.py:KINDS` is the single source of truth: 24 automatic types, each with a
 target kind, default number and range, category, the roles it reaches, its "duty" roles, and whether it emails.
 `broadcast` is a 25th notice type with no setting, template, category or finder.
 
@@ -77,7 +77,7 @@ Another user's notice is a 404.
 
 **Teacher waiting** (`session.teacher_waiting`, spec 2026-12-22): the session's teacher taps "Remind
 student" (`POST /api/v1/sessions/<id>/remind-student/`), scheduling stamps `student_reminded_at`, and the
-finder (`scheduling.services.students_reminded`, last 24 h) tells the student and guardians once. It has
+finder (`scheduling.services.students_reminded`) tells the student and guardians once, naming the student, and only while the class is still in its first hour with the student unmarked. It has
 no number. Scheduling can't read this type's own switch (no app imports notifications), so turning only
 this type off silences the notice while the button still records the request; `auto_notifications` off
 hides the button.
