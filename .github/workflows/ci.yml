@@ -614,6 +614,8 @@ jobs:
             ghcr.io/etqan-agency/${{ matrix.name }}:master
           # Links the package to this repository, so this workflow may push it.
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # The official site's GA4 tag is baked in at build time (Astro PUBLIC_ env).
+          build-args: ${{ matrix.name == 'website' && format('PUBLIC_GA4_ID={0}', vars.PUBLIC_GA4_ID) || '' }}
           secrets: tokens_token=${{ secrets.TOKENS_REPO_TOKEN }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
