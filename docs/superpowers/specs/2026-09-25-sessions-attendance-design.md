@@ -28,7 +28,7 @@ Marking attendance makes Plan 4's `sessions_used`, extras and carry-over real.
 | # | Decision |
 |---|---|
 | P5-1 | Everything lives in `etqan.scheduling`, in new service modules (attendance, reports). `sessions_used` and the subscription rules stay in one app (Plan 4 P4-1). |
-| P5-2 | **Session reports are staff-only.** The session's teacher and admins write and read them. Students and parents never see them (TutorHamster BR-32). There is no sharing switch. |
+| P5-2 | **Session reports are staff-only.** The session's teacher and admins write and read them. Students and parents never see them (TutorHamster BR-32). There is no sharing switch. *(Relaxed for students, behind a switch, by [2026-12-22 session reports history](2026-12-22-session-reports-history-design.md).)* |
 | P5-3 | Marking the student's attendance completes a scheduled session (v1 §5.2). Status values stay `scheduled · completed · cancelled`. Attendance values are TutorHamster's: `not_set · present · absent · excused`. |
 | P5-4 | **A teacher no-show never counts against the package.** A session where the teacher is marked absent does not use up a session. |
 | P5-5 | Attendance can be marked only once the session's start time has passed. An absence announced in advance is a cancellation with a reason. |
