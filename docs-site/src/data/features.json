@@ -40,6 +40,18 @@
     "doc": "features/sessions"
   },
   {
+    "code": "student_session_reports",
+    "label_en": "Students see session reports",
+    "label_ar": "اطلاع الطلاب على تقارير الحصص",
+    "group": "teaching",
+    "default": false,
+    "built": true,
+    "requires": [
+      "session_reports"
+    ],
+    "doc": "features/sessions"
+  },
+  {
     "code": "invoices",
     "label_en": "Invoices and receipts",
     "label_ar": "نظام الفواتير والإيصالات",

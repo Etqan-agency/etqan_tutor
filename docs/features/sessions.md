@@ -90,8 +90,11 @@ Services: `backend/etqan/scheduling/services/`.
   minutes before the start until it ends (`can_open`/`open_session` returns the
   meeting link), and then marks their own attendance.
 - **Reports** (`reports.py`, feature `session_reports`). Only the session's teacher and
-  the office read or write them. `missing_reports` lists attended sessions that ended
-  more than 24 hours ago with no report.
+  the office write them. `missing_reports` lists attended sessions that ended
+  more than 24 hours ago with no report. `report_history` lists the written ones, newest
+  first: the office reads all, a teacher the classes they taught, and a student their own
+  while `student_session_reports` is on. That switch shows a student **every** report
+  about them, notes written before it was turned on included. Parents never read reports.
 - **Archives** (`archive.py`, B2d, features `session_archive` / `subscription_archive`).
   A session that is no longer due can be archived alone, or with its subscription.
   Nothing is deleted, and counts, invoices and payroll still include archived sessions.
@@ -131,6 +134,7 @@ All routes are under `/api/v1/`. `HasCode` means an office role holding the code
 | POST | `/api/v1/sessions/<id>/activity/<entry_id>/revert/` | office `session.update`; `activity_log` | Revert one entry |
 | POST | `/api/v1/sessions/archive/`, `/sessions/unarchive/` | office `session.delete` / `session.restore`; `session_archive` | Bulk archive / unarchive |
 | GET, PUT | `/api/v1/sessions/<id>/report/` | `session_report.view` / `.update`, or the teacher; `session_reports` | Read / write report |
+| GET | `/api/v1/reports/` | `session_report.view_any`, the teacher, or the student with `student_session_reports`; `session_reports` | Reports history (filters `student`, `from`, `to`, `q`) |
 | GET | `/api/v1/reports/missing/` | `session_report.view_any` or teacher; `session_reports` | Missing reports |
 | GET | `/api/v1/sessions/<id>/host-link/` | the session's teacher only | See [meetings.md](meetings.md) |
 | GET | `/api/v1/supervision/` | `session.supervise`; `supervision` | My supervised sessions |
@@ -143,12 +147,14 @@ All routes are under `/api/v1/`. `HasCode` means an office role holding the code
   `scheduling.sessions.simple.tsx` (the `simplified_sessions` view),
   `scheduling.sessions.archive.tsx`, `scheduling.sessions.$sessionId.tsx`,
   `scheduling.supervision.tsx`, `scheduling.reports.tsx`, `teaching.sessions.tsx` and
-  `teaching.reports.tsx` (teacher), `learning.sessions.tsx` (student and parent).
+  `teaching.reports.tsx` (teacher: to write, and history), `learning.sessions.tsx`
+  (student and parent), `learning.reports.tsx` (student).
 - Components (`dashboard/src/features/scheduling/`): `SessionsList`, `SimpleSessions`,
   `SessionPage`, `SessionsPanel`, `AttendanceControls`, `CancelSessionDialog`,
   `DisposalDialog`, `AddSessionDialog`, `MakeUpDialog`, `SessionKindChip`, `TimesPanel`,
   `PostponeDialog`/`PostponeAction`/`postponing.ts`, `RevertDialog`/`activityFormat.ts`,
-  `ArchiveActions`, `ReportDialog`/`ReportForm`, `MissingReports`, `MySupervision`,
+  `ArchiveActions`, `ReportDialog`/`ReportForm`, `MissingReports`, `ReportHistory` (also
+  `StudentReportsCard` on the student's profile), `TeacherReports`, `MySupervision`,
   `SessionSupervision`, `TeacherSessions`, `FamilySessions`.
 
 ## Background jobs
@@ -162,7 +168,7 @@ There is no session-only job. Sessions are created and removed by `scheduling.ru
 ## Configuration
 
 Feature switches (all off by default unless noted): `teacher_attendance` (on),
-`session_reports` (on), `supervision`, `manual_sessions`, `extra_sessions`,
+`session_reports` (on), `student_session_reports`, `supervision`, `manual_sessions`, `extra_sessions`,
 `compensation_sessions`, `disposal_status`, `session_times`, `postponement`,
 `activity_log`, `session_archive`, `subscription_archive`, `simplified_sessions`.
 Academy settings: `postpone_limit_minutes` (default 120), `absent_consumes_session`,
