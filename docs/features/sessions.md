@@ -119,6 +119,7 @@ All routes are under `/api/v1/`. `HasCode` means an office role holding the code
 | GET | `/api/v1/sessions/` | `session.view_any`; own rows | List (filters `when`, dates, `status`, `kind`, `student_attendance`, people, `subscription`, `q`, `archived`; CSV for office) |
 | GET, PATCH, DELETE | `/api/v1/sessions/<id>/` | `session.view`; PATCH `session.update`/`attendance.update` + `supervision`; DELETE `session.delete` | Read / set supervisor or supervisor attendance / delete a hand-added session |
 | POST | `/api/v1/sessions/<id>/attendance/` | `attendance.update` or the teacher | Mark attendance |
+| POST | `/api/v1/sessions/<id>/remind-student/` | the session's teacher only | Remind a student who hasn't joined (`services/remind.py`): once, from the start until 60 min after, while the student's attendance is not set and `auto_notifications` is on; 409 `scheduling.already_reminded` / `not_remindable` / `reminders_off`. Rows carry `student_reminded_at` and `can_remind_student`. |
 | POST | `/api/v1/sessions/<id>/cancel/`, `/restore/` | `session.update` | Cancel / restore |
 | POST | `/api/v1/sessions/bulk/` | `session.update` | Bulk present, absent or cancel |
 | POST | `/api/v1/sessions/regular/`, `/extra/`, `/compensation/` | `session.create` + the matching feature | Add by hand |

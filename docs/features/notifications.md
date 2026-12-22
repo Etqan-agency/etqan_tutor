@@ -20,13 +20,13 @@ students, parents and teachers can mute categories. Delivery channels are covere
 | `WhatsAppChoice` | One user's WhatsApp opt-in (see [email-whatsapp.md](email-whatsapp.md)). |
 | `Broadcast` | An office message; its recipients are `Notification` rows of type `broadcast`. |
 
-**Catalogue** — `etqan/notifications/kinds.py:KINDS` is the single source of truth: 23 automatic types, each with a
+**Catalogue** — `etqan/notifications/kinds.py:KINDS` is the single source of truth: 24 automatic types, each with a
 target kind, default number and range, category, the roles it reaches, its "duty" roles, and whether it emails.
-`broadcast` is a 24th notice type with no setting, template, category or finder.
+`broadcast` is a 25th notice type with no setting, template, category or finder.
 
 | Category | Types |
 |---|---|
-| `sessions` | `session.early_reminder`, `session.reminder`, `session.teacher_reminder`, `session.teacher_early_reminder`, `session.late`, `session.student_absent`, `session.teacher_absent`, `session.ended` |
+| `sessions` | `session.early_reminder`, `session.reminder`, `session.teacher_reminder`, `session.teacher_early_reminder`, `session.late`, `session.student_absent`, `session.teacher_absent`, `session.teacher_waiting`, `session.ended` |
 | `payments` | `subscription.low`, `subscription.expired`, `invoice.issued`, `invoice.overdue` |
 | `schedule` | `session.postponed`, `session.compensation_booked`, `session.trial_booked`, `schedule.substitution` |
 | `reports_homework` | `report.missing`, `homework.set`, `homework.answered`, `homework.completed`, `level.upgrade_requested`, `level.upgrade_decided` |
@@ -74,6 +74,13 @@ page, teacher → `/teaching/...`, family → `/learning/...`, chat → `/chat?c
 
 **Inbox.** `services/inbox.py`: `inbox`, `unread_count`, `mark_read` (keeps first `read_at`), `mark_all_read`.
 Another user's notice is a 404.
+
+**Teacher waiting** (`session.teacher_waiting`, spec 2026-12-22): the session's teacher taps "Remind
+student" (`POST /api/v1/sessions/<id>/remind-student/`), scheduling stamps `student_reminded_at`, and the
+finder (`scheduling.services.students_reminded`) tells the student and guardians once, naming the student, and only while the class is still in its first hour with the student unmarked. It has
+no number. Scheduling can't read this type's own switch (no app imports notifications), so turning only
+this type off silences the notice while the button still records the request; `auto_notifications` off
+hides the button.
 
 **Templates.** `services/templates.py`: `save`/`reset`/`preview`/`listing`. Only the type's placeholders
 (`text.py:PLACEHOLDERS`) are accepted; `{{`/`}}` escape a brace; title ≤ 150, body ≤ 1000.

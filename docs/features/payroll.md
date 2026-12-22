@@ -160,6 +160,7 @@ All paths are under `/api/v1/payroll/` (`etqan/payroll/api/urls.py`, mounted in 
 | POST | `/api/v1/payroll/payslips/<id>/mark-paid/` | `payslip.update` | Mark paid (`paid_on`, `notes`) |
 | POST | `/api/v1/payroll/payslips/<id>/pay-to-balance/` | `payslip.update`; feature `teacher_balance`; not impersonating | Pay into the balance |
 | POST | `/api/v1/payroll/payslips/<id>/acknowledge/` | Teacher; feature `payslip_acknowledgement`; not impersonating | Confirm receipt |
+| GET | `/api/v1/payroll/my-month/` | Teacher only (office 403); feature `teacher_salary_card` | The teacher's own current month: hours taken, remaining, absent and held for a report (a group class once), attendance %, earned so far and projected net, bonuses and deductions (`services.my_month`, from the projection's two builds) |
 | GET | `/api/v1/payroll/balances/` | `teacher_withdrawal.view_any` (`?teacher=`), or the teacher (own) | Balances per currency |
 | GET, POST | `/api/v1/payroll/withdrawals/` | `teacher_withdrawal.view_any` / `.create`, or the teacher; feature `teacher_balance` | List or create requests |
 | GET | `/api/v1/payroll/withdrawals/<id>/` | same | One request (the office also sees payout method and details) |
@@ -180,6 +181,7 @@ Feature folder: `dashboard/src/features/payroll/`. Strings are in `locales/<lng>
 | `/payroll/withdrawals` | `teacher_withdrawal.view_any`; `teacher_balance` | `WithdrawalsPage`, `WithdrawalActions` |
 | `/payroll/projections` | `payslip.view_any`; `salary_projections` | `ProjectionsPage` (opened from a button on the payslip list) |
 | `/teaching/payslips`, `/teaching/payslips/$payslipId` | teacher | `TeacherPayslips`, `PayslipPage admin={false}`, `ConfirmReceipt` |
+| `/` (home) | teacher; `teacher_salary_card` | `MyMonthCard` (above "Today's sessions") |
 | `/teaching/balance` | teacher; `teacher_balance` | `MyBalance`, `WithdrawalDialog`, `CancelWithdrawal` |
 | `/payslips/$payslipId/print` (`_print` layout) | readers | `PayslipPrint` |
 
@@ -205,6 +207,7 @@ fixed-amount adjustments, payslips) has no switch.
 | `payslip_acknowledgement` | Teacher confirms receipt |
 | `salary_expenses` | A paid payslip posts a finance expense (even while `expenses` is off) |
 | `salary_projections` | The projection screen |
+| `teacher_salary_card` | The teacher's "My month" card on their home page and `my-month/` |
 
 Access resources (`etqan/access/registry.py`): `payroll_rate`, `payroll_adjustment`, `payslip`,
 `payroll_settings`, `teacher_withdrawal`. Teacher fields used: `pay_currency`, `payout_method`,

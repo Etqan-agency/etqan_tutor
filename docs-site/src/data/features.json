@@ -329,6 +329,16 @@
     "doc": "features/payroll"
   },
   {
+    "code": "teacher_salary_card",
+    "label_en": "Teacher salary card",
+    "label_ar": "بطاقة راتب المعلم",
+    "group": "money",
+    "default": false,
+    "built": true,
+    "requires": [],
+    "doc": "features/payroll"
+  },
+  {
     "code": "fixed_teacher_salary",
     "label_en": "Fixed teacher salary",
     "label_ar": "الراتب الثابت للمعلم",
