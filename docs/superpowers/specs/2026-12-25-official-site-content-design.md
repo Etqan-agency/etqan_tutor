@@ -67,7 +67,7 @@ fallback. The API sends only what staff changed, and the site lays that over the
 - Home, pricing, product page, blog, `sitemap.xml` and `llms.txt` render on request through
   Astro's Node adapter. Everything else stays static.
 - One image: nginx serves the static files and proxies the rest to Node on loopback, caches it
-  for 30 seconds, and serves the stale copy on errors.
+  for 10 seconds, and serves the stale copy on errors.
 - Node keeps the API's last good answer and refreshes it at most every 30 seconds, in the
   background. With no answer yet, it uses the built-in content.
 - An unknown slug is a real 404.

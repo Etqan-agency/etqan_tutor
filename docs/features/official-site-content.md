@@ -75,7 +75,7 @@ the export again and commit it in `backend/`.
 - `src/middleware.ts` lays the API's answer over the built-in content. Node keeps the last good answer and asks
   again at most every 30 seconds. If the API has never answered, the site shows the built-in content.
 - The image runs nginx and Node together (`start.sh`), and stops if either stops. nginx keeps rendered pages for
-  30 seconds and serves the old copy when Node fails.
+  10 seconds and serves the old copy when Node fails.
 - An unknown slug is a real `404`. An expired preview link is `410`. Preview pages are `noindex` and never cached.
 
 ## Configuration
