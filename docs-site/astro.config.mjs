@@ -18,7 +18,7 @@ export default defineConfig({
 						{ label: "Overview", ...page("features") },
 						{
 							label: "Platform",
-							items: ["tenancy", "feature-toggles", "academy-settings", "integrations", "etqan-billing", "private-files"].map((s) => page(`features/${s}`)),
+							items: ["tenancy", "feature-toggles", "academy-settings", "integrations", "etqan-billing", "official-site-content", "private-files"].map((s) => page(`features/${s}`)),
 						},
 						{
 							label: "People and access",

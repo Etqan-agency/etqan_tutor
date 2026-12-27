@@ -4,7 +4,7 @@
 # workflows, the Caddyfiles, the docs site's Dockerfile or nginx.conf, or the
 # deploy and simulation scripts, or when a
 # backend, dashboard, marketing or website pointer moves what shapes its image (the
-# Dockerfile, .dockerignore, nginx.conf or requirements/) or what the
+# Dockerfile, .dockerignore, nginx.conf, start.sh or requirements/) or what the
 # simulation itself exercises: dashboard's e2e/ and playwright.config.ts, or
 # backend's seed_dev.py, seed_staging.py, config/settings/production.py and
 # base.py. Master pushes always run the simulation; the workflow does not
@@ -23,7 +23,7 @@ for repo in backend dashboard marketing website; do
     old="$(git rev-parse "${BASE}:${repo}")"
     git -C "$repo" cat-file -e "${old}^{commit}" 2>/dev/null ||
         git -C "$repo" fetch -q --depth=1 origin "$old"
-    pattern='^(Dockerfile|\.dockerignore|nginx\.conf|requirements/)'
+    pattern='^(Dockerfile|\.dockerignore|nginx\.conf|start\.sh$|requirements/)'
     case "$repo" in
         backend) pattern+='|^etqan/tenants/management/commands/seed_(dev|staging)\.py$|^config/settings/(production|base)\.py$' ;;
         dashboard) pattern+='|^e2e/|^playwright\.config\.ts$' ;;

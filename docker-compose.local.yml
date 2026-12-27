@@ -124,6 +124,10 @@ services:
 
   website:
     build: { context: ./website, target: dev, args: *uidgid }
+    environment:
+      # Articles and page texts from the staff console (etqan.official).
+      - OFFICIAL_API_ORIGIN=http://django:8000
+      - OFFICIAL_API_HOST=etqan.localhost
     volumes:
       - ./website:/app
       - website_node_modules:/app/node_modules

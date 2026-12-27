@@ -5,7 +5,7 @@ Multi-academy tutoring operations SaaS (Etqan Agency). Fork of Kaleem.
 ## Layout
 Meta repo with submodules: `backend/` (Django + DRF, package `etqan`), `dashboard/`
 (React + TanStack), `marketing/` (each academy's site), `website/` (the official Etqan
-Tutor site, static Astro), `infra/`, `tokens/` (`@etqan/tokens`). Trunk: `master` here, `main`
+Tutor site, Astro), `infra/`, `tokens/` (`@etqan/tokens`). Trunk: `master` here, `main`
 in submodules. Work on a `feat/*` branch in each touched repo, PR, merge; then `just bump`
 here (every pointer to its `main`, one meta PR; CI fails a pointer not on `main`).
 
@@ -25,7 +25,9 @@ here (every pointer to its `main`, one meta PR; CI fails a pointer not on `main`
   | `/internal/*` | 404 — never reachable from outside Caddy |
 
   The bare base domain serves the official Etqan Tutor site (`website/`); only `/admin/*`,
-  `/static/*`, `/health/*` and `/api/*` (Etqan's webhooks) go to Django there.
+  `/static/*`, `/health/*` and `/api/*` (Etqan's webhooks, the site's forms and content) go to
+  Django there. Its articles and page texts are edited in `/admin/` (`etqan.official`,
+  SHARED_APPS); the copies in `website/` are the originals and the fallback.
   `tutorials.<TENANT_BASE_DOMAIN>` serves the website build's `/tutorials/` pages (the
   public video course); `tutorials` is a reserved subdomain.
 - Migrate with `migrate_schemas`, never assume a single schema.
