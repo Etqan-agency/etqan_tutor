@@ -493,6 +493,9 @@ jobs:
           nohup pnpm preview --port 4173 --host 127.0.0.1 > /tmp/preview.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://127.0.0.1:4173/app/ >/dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4173/app/ >/dev/null || { echo "dashboard preview did not start"; cat /tmp/preview.log; exit 1; }
+          nohup pnpm exec vite preview -c vite.studio.config.ts --port 4174 --host 127.0.0.1 > /tmp/studio.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4174/ >/dev/null || { echo "studio preview did not start"; cat /tmp/studio.log; exit 1; }
       - name: Marketing site
         working-directory: marketing
         run: |

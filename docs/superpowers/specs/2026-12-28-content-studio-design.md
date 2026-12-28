@@ -1,6 +1,6 @@
 # Content studio (`content.<base domain>`): design
 
-Date: 2026-12-28 · Status: draft, waiting for the owner's approval
+Date: 2026-12-28 · Status: approved 2026-12-28; slices 1 and 2 built
 
 ## Why
 
@@ -51,14 +51,17 @@ Arabic by default, English available; light and dark; works at 375 px.
 ## Architecture
 
 ```
-content.<base>  ── Caddy ──  /api/v1/studio/*  → Django (config/urls_studio.py)
-                         └─  everything else   → studio build (dashboard image, nginx)
+content.<base>  ── Caddy ──  /api/v1/studio/*            → Django (config/urls_studio.py)
+                         ├─  /api/v1/official/images/*  → Django (the pictures, public files)
+                         ├─  other Django paths         → 404
+                         └─  everything else            → studio build (dashboard image, nginx :8080)
 ```
 
 - **Frontend:** a second Vite entry in `dashboard/` (`studio/`), served by the same nginx
-  container. It shares components, tokens and tests, and adds no server process.
-- **Backend:** new shared app `etqan.studio`. It calls `official.services` and
-  `identity.services`; `official` still imports only `platform`.
+  container on its own port. It shares tokens, packages and the test setup, has its own small
+  stylesheet, and adds no server process.
+- **Backend:** new shared app `etqan.studio`. It calls `official.editing` and
+  `official.services`, and identity's `staff`, `signin` and `twofactor`; `official` still imports only `platform`.
 - **Host:** `content` becomes a reserved subdomain, allowed by `tls-allowed`. A middleware gives
   that host `config.urls_studio`, which holds only studio routes. `/admin/`, webhooks and
   academy APIs do not exist there. The studio routes do not exist on any other host.
@@ -72,8 +75,14 @@ content.<base>  ── Caddy ──  /api/v1/studio/*  → Django (config/urls_s
 | `ContentCard` | title, channel, state, owner, due time, text, picture, link, article |
 | `StudioEvent` | who, action, object, time, IP. Append only |
 
-`Article` gains `lock_version`: saving over someone else's newer version is refused, never
-silently overwritten.
+An article's `updated_at` is its version: saving over someone else's newer version is refused,
+never silently overwritten.
+
+The editor is visual and stores markdown. An article it could not give back whole opens as raw
+text instead, so opening and saving never drops anything.
+
+The first owner is chosen in Django admin (Studio members); owners invite the rest. An invited
+person who already has an Etqan account keeps its password, so an invitation can never reset one.
 
 ## Security
 
@@ -114,5 +123,4 @@ Slices 1 and 2 release together. Each release needs the owner's approval.
 
 ## Open for the owner
 
-1. Who joins the team, and with which role?
-2. Is the address `content.<base domain>`?
+Who joins the team, and with which role?
