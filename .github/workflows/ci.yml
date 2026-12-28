@@ -358,6 +358,10 @@ jobs:
         run: |
           docker build -f docs-site/Dockerfile -t docs-site .
           bash infra/scripts/tests/docs_edge_test.sh
+      # content.{$BASE_DOMAIN}: the studio's page and API, nothing else of
+      # Django's, and the page's security headers.
+      - name: The content studio's host, at the real edge
+        run: bash infra/scripts/tests/studio_edge_test.sh
 
   orchestra:
     needs: [triage]
