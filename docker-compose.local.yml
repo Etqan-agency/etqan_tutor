@@ -27,7 +27,7 @@ services:
       - "${ETQAN_HTTP_PORT:-80}:80"
     volumes:
       - ./caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro
-    depends_on: [django, dashboard, marketing, website]
+    depends_on: [django, dashboard, studio, marketing, website]
 
   django:
     build: { context: ./backend, target: dev, args: *uidgid }
@@ -101,6 +101,22 @@ services:
       target: dev
       args: *uidgid
       secrets: [tokens_token]
+    environment:
+      - VITE_PROXY_TARGET=http://django:8000
+      - ETQAN_HMR_CLIENT_PORT=${ETQAN_HTTP_PORT:-80}
+    volumes:
+      - ./dashboard:/app
+      - dashboard_node_modules:/app/node_modules
+
+  # The content studio's dev server (http://content.etqan.localhost): the
+  # dashboard's own sources and packages.
+  studio:
+    build:
+      context: ./dashboard
+      target: dev
+      args: *uidgid
+      secrets: [tokens_token]
+    command: pnpm dev:studio
     environment:
       - VITE_PROXY_TARGET=http://django:8000
       - ETQAN_HMR_CLIENT_PORT=${ETQAN_HTTP_PORT:-80}

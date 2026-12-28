@@ -34,6 +34,10 @@ here (every pointer to its `main`, one meta PR; CI fails a pointer not on `main`
 - Background jobs must loop over academies explicitly (`tenant_context`).
 - Build any user-facing URL with `etqan.platform.frontend.frontend_url()`.
 
+  `content.<base domain>` is the content studio (spec 2026-12-28): the page is `dashboard/src/studio`
+  (own build, `vite.studio.config.ts`); Django answers only `config/urls_studio.py` there. Every
+  studio view names a role per method in `roles`.
+
 ## Rules
 - Spec → plan → code. Specs/plans in `docs/superpowers/`.
 - TDD. Backend coverage ≥ 80%; dashboard lines/statements ≥ 80, branches/functions ≥ 70.

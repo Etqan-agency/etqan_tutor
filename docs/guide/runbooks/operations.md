@@ -109,6 +109,22 @@ curl -s -o /dev/null -w '%{http_code}\n' -u 'alice:<their password>' https://doc
 
 Keep at least one user: a file with none stops the next deploy.
 
+## Content studio team
+
+`content.<base domain>` is where Etqan's team writes the official site's articles. Everyone signs
+in with a password and a code from an authenticator app.
+
+- **First owner:** in Django admin, open Studio members, add a member, choose an account that
+  already has a password, role Owner. The first sign-in shows the QR code and the recovery codes.
+- **Everyone else:** an owner invites them on the studio's Team page and sends them the link
+  (works once, for 48 hours).
+- **Lost phone or password:** an owner presses "New link" next to the person. Their password and
+  code stop working and they start over. Only an account the studio itself made
+  can start over. Any other (one that existed before its invitation, or opens Django admin) can't be reset
+  this way: a superuser changes its password there and deletes its Authenticators.
+- **Leaving:** "Remove" on the Team page signs them out at their next request.
+- The Log page shows every sign-in and change. Nothing in the studio can edit or delete it.
+
 ## Backups: not in place yet
 
 There is no backup or restore tooling in the repo. PostgreSQL is a single container on the
