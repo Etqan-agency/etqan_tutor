@@ -287,6 +287,7 @@ jobs:
         with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm, cache-dependency-path: website/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm test
       - run: pnpm build
 
   # The internal docs site (docs.{$BASE_DOMAIN}); reads docs/ in place, so a
@@ -357,6 +358,10 @@ jobs:
         run: |
           docker build -f docs-site/Dockerfile -t docs-site .
           bash infra/scripts/tests/docs_edge_test.sh
+      # content.{$BASE_DOMAIN}: the studio's page and API, nothing else of
+      # Django's, and the page's security headers.
+      - name: The content studio's host, at the real edge
+        run: bash infra/scripts/tests/studio_edge_test.sh
 
   orchestra:
     needs: [triage]
@@ -488,6 +493,9 @@ jobs:
           nohup pnpm preview --port 4173 --host 127.0.0.1 > /tmp/preview.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://127.0.0.1:4173/app/ >/dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:4173/app/ >/dev/null || { echo "dashboard preview did not start"; cat /tmp/preview.log; exit 1; }
+          nohup pnpm exec vite preview -c vite.studio.config.ts --port 4174 --host 127.0.0.1 > /tmp/studio.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:4174/ >/dev/null || { echo "studio preview did not start"; cat /tmp/studio.log; exit 1; }
       - name: Marketing site
         working-directory: marketing
         run: |
@@ -613,6 +621,8 @@ jobs:
             ghcr.io/etqan-agency/${{ matrix.name }}:master
           # Links the package to this repository, so this workflow may push it.
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # The official site's GA4 tag is baked in at build time (Astro PUBLIC_ env).
+          build-args: ${{ matrix.name == 'website' && format('PUBLIC_GA4_ID={0}', vars.PUBLIC_GA4_ID) || '' }}
           secrets: tokens_token=${{ secrets.TOKENS_REPO_TOKEN }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}

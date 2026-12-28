@@ -34,8 +34,8 @@ deployed stack. Setting up a staging server for the first time is covered step b
    - `ssh … bash /opt/etqan/scripts/ship.sh <sha>`;
    - optionally `manage.sh seed_staging` (manual runs with *seed* checked);
    - `infra/scripts/smoke.sh $ACADEMY_URL`: `/health/ready/` on the academy host,
-     `/admin/login/` and the official site's `/en/` on the base host, `/app/` serves the SPA
-     shell, `/` returns 200.
+     `/admin/login/`, the official site's `/en/` and `/en/demo/`, and its content API on the
+     base host, `/app/` serves the SPA shell, `/` returns 200.
 
    An environment without its `SSH_HOST` secret skips every step and still succeeds.
    Production runs only after staging succeeded, and deploys run one at a time per
@@ -49,7 +49,8 @@ deployed stack. Setting up a staging server for the first time is covered step b
 2. Reads `/opt/etqan/.active-color`; the new colour is the other one.
 3. Pulls images and makes sure `caddy`, `postgres`, `redis` and `flower` are up.
 4. Runs `manage.py migrate` (django-tenants' `migrate_schemas`: public, then every academy),
-   then `bootstrap_platform`, both with the **new** image. If either fails, the new colour
+   then `bootstrap_platform` (which also imports the official site's original articles and
+   texts), both with the **new** image. If either fails, the new colour
    never starts and the old colour keeps serving.
 5. Starts the new colour (`django-<c>`, `celery-worker-<c>`, `celery-beat-<c>`), then checks
    `/health/ready/` up to 10 times. On failure it removes the new colour.

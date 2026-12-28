@@ -4,6 +4,7 @@
 #   /api /accounts /health /media → Django runserver :8000
 #   /app                          → dashboard `vite preview` :4173
 #   everything else               → marketing site :4321
+#   content.etqan.localhost       → the content studio's `vite preview` :4174
 # Caddy is the only proxy hop in front of Django (NUM_PROXIES=1).
 {
 	auto_https off
@@ -29,6 +30,12 @@ http://etqan.localhost {
 	@internal path /internal/*
 	respond @internal 404
 	reverse_proxy 127.0.0.1:8000
+}
+
+http://content.etqan.localhost {
+	@studio path /api/v1/studio/* /api/v1/official/images/*
+	reverse_proxy @studio 127.0.0.1:8000
+	reverse_proxy 127.0.0.1:4174
 }
 
 http://*.etqan.localhost {

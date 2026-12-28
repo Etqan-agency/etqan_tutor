@@ -37,7 +37,13 @@ Other rules:
 - `status=completed`;
 - teacher attendance is `present` or `not_set`;
 - `scheduling.services.payroll_sessions` returns it, which requires `pays_teacher` on and not yet
-  `payroll_locked`.
+  `payroll_locked`;
+- while `reports_required_for_pay` is on, it is not `HELD` (`rules.HELD`): a session that owes a
+  report (`REPORT_OWED`: completed, student present, teacher present or not marked) and has none.
+  There is no grace window: writing the report brings the session back into the next build.
+  With per-class group pay the hold is per class (`rules.drop_held_classes`): a class is held
+  whole when it owes a report and none of its owed rows has one; otherwise every row stays, so
+  the class keeps its weight and report deductions. A held session is never locked by issue.
 
 With `at_disposal_pays` on, `at_disposal` sessions pay too. The month is decided by the session's
 `occurs_on`.
@@ -72,8 +78,11 @@ report share.
   - Finds teachers with paying sessions, pending adjustments, or (active teachers) a counting fixed salary.
   - Creates or rebuilds their drafts and deletes drafts with nothing left.
   - Never touches issued or paid payslips.
-  - Reports four lists: `missing_rate`, `other_currency` (adjustments), `unpaid_sessions` (sessions
-    completed after the month was issued, payable only by a later adjustment) and `stale_fixed_salary`.
+  - Reports five lists: `missing_rate`, `other_currency` (adjustments), `unpaid_sessions` (sessions
+    completed after the month was issued, payable only by a later adjustment), `stale_fixed_salary`
+    and, while `reports_required_for_pay` is on, `held_for_report` (teachers with the month's unlocked
+    sessions held for a missing report, with the sessions). A report written after issue moves its
+    session to `unpaid_sessions`.
 - `issue(payslip, by)`:
   - Allowed only for a draft whose month is over.
   - Locks the payslip, the teacher's pending adjustments and the month's unlocked sessions
@@ -151,6 +160,7 @@ All paths are under `/api/v1/payroll/` (`etqan/payroll/api/urls.py`, mounted in 
 | POST | `/api/v1/payroll/payslips/<id>/mark-paid/` | `payslip.update` | Mark paid (`paid_on`, `notes`) |
 | POST | `/api/v1/payroll/payslips/<id>/pay-to-balance/` | `payslip.update`; feature `teacher_balance`; not impersonating | Pay into the balance |
 | POST | `/api/v1/payroll/payslips/<id>/acknowledge/` | Teacher; feature `payslip_acknowledgement`; not impersonating | Confirm receipt |
+| GET | `/api/v1/payroll/my-month/` | Teacher only (office 403); feature `teacher_salary_card` | The teacher's own current month: hours taken, remaining, absent and held for a report (a group class once), attendance %, earned so far and projected net, bonuses and deductions (`services.my_month`, from the projection's two builds) |
 | GET | `/api/v1/payroll/balances/` | `teacher_withdrawal.view_any` (`?teacher=`), or the teacher (own) | Balances per currency |
 | GET, POST | `/api/v1/payroll/withdrawals/` | `teacher_withdrawal.view_any` / `.create`, or the teacher; feature `teacher_balance` | List or create requests |
 | GET | `/api/v1/payroll/withdrawals/<id>/` | same | One request (the office also sees payout method and details) |
@@ -171,6 +181,7 @@ Feature folder: `dashboard/src/features/payroll/`. Strings are in `locales/<lng>
 | `/payroll/withdrawals` | `teacher_withdrawal.view_any`; `teacher_balance` | `WithdrawalsPage`, `WithdrawalActions` |
 | `/payroll/projections` | `payslip.view_any`; `salary_projections` | `ProjectionsPage` (opened from a button on the payslip list) |
 | `/teaching/payslips`, `/teaching/payslips/$payslipId` | teacher | `TeacherPayslips`, `PayslipPage admin={false}`, `ConfirmReceipt` |
+| `/` (home) | teacher; `teacher_salary_card` | `MyMonthCard` (above "Today's sessions") |
 | `/teaching/balance` | teacher; `teacher_balance` | `MyBalance`, `WithdrawalDialog`, `CancelWithdrawal` |
 | `/payslips/$payslipId/print` (`_print` layout) | readers | `PayslipPrint` |
 
@@ -189,12 +200,14 @@ fixed-amount adjustments, payslips) has no switch.
 | `bulk_teacher_rates` | Bulk rate assignment |
 | `payroll_rules` | `PayrollSettings` is applied (otherwise the defaults) |
 | `report_deductions` | Applies `report_deduction_bp`. Requires `session_reports` and `payroll_rules`. |
+| `reports_required_for_pay` | A session that owes a report pays only once it has one. Requires `session_reports`. A held session is not paid, so it is never also deducted. |
 | `incentives_deductions` | Percentage bonuses only |
 | `fixed_teacher_salary` | Fixed salaries |
 | `teacher_balance` | Pay to balance, balances, withdrawals |
 | `payslip_acknowledgement` | Teacher confirms receipt |
 | `salary_expenses` | A paid payslip posts a finance expense (even while `expenses` is off) |
 | `salary_projections` | The projection screen |
+| `teacher_salary_card` | The teacher's "My month" card on their home page and `my-month/` |
 
 Access resources (`etqan/access/registry.py`): `payroll_rate`, `payroll_adjustment`, `payslip`,
 `payroll_settings`, `teacher_withdrawal`. Teacher fields used: `pay_currency`, `payout_method`,

@@ -37,6 +37,23 @@ http://etqan.localhost {
 	reverse_proxy website:4322
 }
 
+# The tutorials course. Production serves it at the root of tutorials.{$BASE_DOMAIN}
+# (infra caddy/Caddyfile); the website's dev server keeps it under /tutorials/
+# (its links carry that prefix in dev), so locally this host just points there.
+http://tutorials.etqan.localhost {
+	redir http://etqan.localhost/tutorials{uri}
+}
+
+# The content studio (production: content.{$BASE_DOMAIN} in infra caddy/Caddyfile).
+http://content.etqan.localhost {
+	request_header -X-Etqan-Internal
+	@studio path /api/v1/studio/* /api/v1/official/images/*
+	reverse_proxy @studio django:8000
+	@closed path /api /api/* /admin /admin/* /accounts/* /internal/* /static/* /media/* /health/*
+	respond @closed 404
+	reverse_proxy studio:5174
+}
+
 http://flower.etqan.localhost {
 	reverse_proxy flower:5555
 }

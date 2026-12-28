@@ -21,6 +21,7 @@ Most features can be switched on or off per academy. See [Feature toggles](featu
 | [Integrations](integrations.md) | `resolve(service)`, Etqan default vs academy-owned accounts, email/WhatsApp/Zoom/Stripe/AI providers |
 | [Etqan billing](etqan-billing.md) | Metering Etqan's defaults, prices and allowances, Etqan's invoices to academies |
 | [Official-site requests](official-site-requests.md) | The Etqan Tutor site's forms: intake, team alerts, receipts, the Requests admin, creating an academy from an application |
+| [Official-site content](official-site-content.md) | The Etqan Tutor site's articles and page texts: the console, drafts and previews, the content API, how the site reads it |
 | [Private files](private-files.md) | Protected storage and authenticated file streaming |
 
 ## People and access

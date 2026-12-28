@@ -40,6 +40,18 @@
     "doc": "features/sessions"
   },
   {
+    "code": "student_session_reports",
+    "label_en": "Students see session reports",
+    "label_ar": "اطلاع الطلاب على تقارير الحصص",
+    "group": "teaching",
+    "default": false,
+    "built": true,
+    "requires": [
+      "session_reports"
+    ],
+    "doc": "features/sessions"
+  },
+  {
     "code": "invoices",
     "label_en": "Invoices and receipts",
     "label_ar": "نظام الفواتير والإيصالات",
@@ -314,6 +326,28 @@
       "session_reports",
       "payroll_rules"
     ],
+    "doc": "features/payroll"
+  },
+  {
+    "code": "reports_required_for_pay",
+    "label_en": "Reports required for pay",
+    "label_ar": "التقارير شرط للأجر",
+    "group": "money",
+    "default": false,
+    "built": true,
+    "requires": [
+      "session_reports"
+    ],
+    "doc": "features/payroll"
+  },
+  {
+    "code": "teacher_salary_card",
+    "label_en": "Teacher salary card",
+    "label_ar": "بطاقة راتب المعلم",
+    "group": "money",
+    "default": false,
+    "built": true,
+    "requires": [],
     "doc": "features/payroll"
   },
   {

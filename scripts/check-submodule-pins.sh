@@ -12,7 +12,13 @@ cd "$(git rev-parse --show-toplevel)"
 bad=0
 while read -r _ path; do
     pin="$(git ls-files -s "$path" | awk '{print $2}')"
-    git -C "$path" fetch -q origin main
+    # CI checks submodules out at depth 1. Without history, a pointer that is
+    # merely behind main looks like one that was never merged.
+    if [ "$(git -C "$path" rev-parse --is-shallow-repository)" = true ]; then
+        git -C "$path" fetch -q --unshallow origin main
+    else
+        git -C "$path" fetch -q origin main
+    fi
     if ! git -C "$path" merge-base --is-ancestor "$pin" origin/main 2>/dev/null; then
         echo "ERROR: $path points at ${pin:0:10}, which is not on its origin/main." \
             "Merge that work in $path first, then point at main (just bump)." >&2
