@@ -56,6 +56,10 @@ Desktop needs no further slice: the installed web app (B11a) is the desktop app 
 B11c–B11g are deferred until the owner reopens them (no new repo, no Apple/Google/Firebase accounts) and are not
 recorded as ledger slices. B11-7's native-push half (FCM via `integrations.resolve('push')`) is deferred with them.
 
+> **Reopened 2026-12-07:** the native app is reopened as phase B12 (`2026-12-07-b12-mobile-app-join-alarms-design.md`),
+> which replaces B11c–B11g, adds join tracking and alarms, and amends B11-6 and B11-10. It stays a draft until the
+> owner answers that spec's §12 and the conductor updates ledger E4.
+
 ## 4. Phase decisions
 
 | # | Decision | Source |
