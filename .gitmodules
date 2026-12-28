@@ -18,3 +18,7 @@
 	path = website
 	url = https://github.com/Etqan-agency/etqan_tutor_official_site.git
 	branch = main
+[submodule "mobile"]
+	path = mobile
+	url = https://github.com/Etqan-agency/etqan_tutor_mobile.git
+	branch = main
