@@ -96,7 +96,7 @@ person who already has an Etqan account keeps its password, so an invitation can
 | Dangerous upload | Existing image check: type by content, size limit, new file name, `nosniff` |
 | Cross-site requests | CSRF token, `SameSite=Lax`, host-only cookies, no CORS |
 | Injected script in the studio | Strict CSP, no inline script, no third-party origin, `frame-ancestors 'none'` |
-| Left-open session | Ends after 12 hours, or 2 hours idle; removing a person ends their sessions |
+| Left-open session | Ends after 12 hours, or 2 hours idle; 30 days when the person ticks "remember this device" (off by default), with team changes still needing a sign-in from the last 12 hours. "Sign out everywhere" ends all of a person's sessions; removing a person ends theirs |
 | Leaked draft | Existing signed preview link, one hour, `noindex`, `no-store` |
 | Invitation | Single use, 48 hours, stored hashed |
 | Search engines | `noindex` header and robots.txt on the whole host |
