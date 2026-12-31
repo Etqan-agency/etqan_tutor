@@ -22,12 +22,14 @@ booking page and the consultation request dialog.
 - **Each result** shows the city, its country, and the time there now.
 - **Before typing,** the list shows today's most used cities.
 - **Nothing found:** "No city with this name. Try a bigger city near you, or your country."
+- **The list does not load:** the picker says so, still finds the zones it knows, and tries again the next time
+  it opens.
 
 ## What is stored
 
 The zone, as today. No backend change. So after a reload the field cannot say "Jeddah"; it says
-"Saudi Arabia (Riyadh time)". Until then it shows the city that was picked. Jerusalem shows without a
-country, as it does today.
+"Saudi Arabia (Riyadh time)". Until then it shows the city that was picked. Jerusalem is listed
+once and shows without a country, as it does today.
 
 ## Approaches
 
