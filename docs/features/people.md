@@ -87,6 +87,7 @@ Derived values (computed when read, never stored):
 
 - Returns: the user, `profiles`, `profile`, `permissions` (registry codes), `features` (enabled switches), `impersonator`, `is_super_admin` (`role == "admin"`), and `children` for parents while `parents` is on.
 - Each person edits their own name, phone, language and timezone. Phone changes are refused while impersonating, because phone is a sign-in identifier.
+- A time zone is picked by searching for a city, in any of the three languages (`TimezoneSelect`, everywhere the dashboard asks for one). Only the zone is stored, so a saved one shows as "Saudi Arabia (Riyadh time)". The cities are `dashboard/src/lib/city-data.json`, built by `dashboard/scripts/build-cities.py` from GeoNames and Wikidata; run it again when a country changes its time zone.
 
 ## API
 
