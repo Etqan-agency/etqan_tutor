@@ -481,6 +481,7 @@ jobs:
           pip install -r requirements/local.txt
           python manage.py migrate_schemas --shared
           mkdir -p /tmp/etqan-mail
+          python manage.py bootstrap_platform
           python manage.py seed_dev
           nohup python manage.py runserver 127.0.0.1:8000 > /tmp/django.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf -H "Host: etqan.localhost" http://127.0.0.1:8000/health/live/ && break; sleep 1; done
